@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "IskandarGraphic": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}
