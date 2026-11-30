@@ -8,7 +8,7 @@
         private DateTimeOffset _previousSearch = DateTimeOffset.MinValue;
         private readonly HashSet<string> _touchedOwnedRepos = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _seenCommitKeys = new(StringComparer.OrdinalIgnoreCase);
-        private readonly HashSet<string> _seenBotKeys = new(StringComparer.OrdinalIgnoreCase);
+
         private const int SearchIntervalMs = 2200; // search/commits tiene límites secundarios y por minuto
 
         public async Task<ChronicleStats> CollectAsync(CancellationToken ct = default)
@@ -22,15 +22,14 @@
             s.OwnedRepositories = own.Count;
             s.CollaborativeRepositories = collaborations.Count;
             s.Stars = own.Sum(r => JsonUtil.Int(r, "stargazers_count"));
-            s.RecentOwnRepositories = own.Select(r => ConvertRepository(r, true)).OrderByDescending(r => r.LastPush).Take(10).ToList();
-            s.RecentCollaborationRepositories = collaborations.Select(r => ConvertRepository(r, false)).OrderByDescending(r => r.LastPush).Take(8).ToList();
+            s.RecentOwnRepositories = own.Where(r => options.IncludePrivate || !JsonUtil.Bool(r, "private")).Select(r => ConvertRepository(r, true)).OrderByDescending(r => r.LastPush).Take(10).ToList();
+            s.RecentCollaborationRepositories = collaborations.Where(r => options.IncludePrivate || !JsonUtil.Bool(r, "private")).Select(r => ConvertRepository(r, false)).OrderByDescending(r => r.LastPush).Take(8).ToList();
 
             // Los counts anuales evitan el límite de lectura de 1000 resultados globales.
             for (var year = createdYear; year < s.Year; year++)
             {
                 var from = new DateOnly(year, 1, 1);
                 var to = new DateOnly(year, 12, 31);
-                s.PersonalCommitsByYear[year] = await CommitCountAsync(from, to, s, ct);
                 s.PrsByYear[year] = await PrCountAsync(from, to, s, ct);
             }
 
@@ -41,10 +40,11 @@
                 var start = new DateOnly(s.Year, month, 1);
                 var end = start.AddMonths(1).AddDays(-1);
                 if (start > DateOnly.FromDateTime(DateTime.UtcNow)) continue;
-                var result = await FetchCommitPeriodAsync(start, end, s, ct);
-                s.PersonalCommitsByMonth[month - 1] = result;
                 s.PrsByMonth[month - 1] = await PrCountAsync(start, end, s, ct);
             }
+
+            foreach (var repo in own.Concat(collaborations))
+                await ScanRepositoryAsync(repo, s, ct);
 
             s.PersonalCommitsThisYear = s.PersonalCommitsByMonth.Sum();
             s.PullRequestsThisYear = s.PrsByMonth.Sum();
@@ -84,14 +84,6 @@
             s.LanguagesAllTime = ToLanguages(allLanguages);
             s.LanguagesThisYear = ToLanguages(yearlyLanguages);
 
-            Console.WriteLine("Identificando commits de cuentas bot en las ramas principales visibles...");
-            foreach (var repo in own.Concat(collaborations))
-            {
-                if (JsonUtil.Int(repo, "size") == 0) continue; // Repositorio vacío; no hay commits.
-                var fullName = JsonUtil.String(repo, "full_name");
-                await ScanBotsAsync(fullName, s, ct);
-            }
-            s.PersonalCommitsAllTime = s.PersonalCommitsByYear.Values.Sum();
             s.BotCommitsAllTime = s.BotCommitsByYear.Values.Sum();
             s.BotCommitsThisYear = s.BotCommitsByYear.GetValueOrDefault(s.Year);
             s.GeneratedAt = DateTimeOffset.UtcNow;
@@ -108,7 +100,6 @@
             var rows = await api.GetPagedAsync(path, ct: ct);
             return rows
                 .Where(r => !own || !JsonUtil.Bool(r, "fork"))
-                .Where(r => options.IncludePrivate || !JsonUtil.Bool(r, "private"))
                 .Where(r => own
                     ? string.Equals(JsonUtil.String(JsonUtil.Property(r, "owner"), "login"), options.Username, StringComparison.OrdinalIgnoreCase)
                     : !string.Equals(JsonUtil.String(JsonUtil.Property(r, "owner"), "login"), options.Username, StringComparison.OrdinalIgnoreCase))
@@ -153,154 +144,105 @@
             return result.Count;
         }
 
-        private Task<int> CommitCountAsync(DateOnly from, DateOnly to, ChronicleStats s, CancellationToken ct) => SearchCountAsync("commits", $"author:{s.Username} author-date:{from:yyyy-MM-dd}..{to:yyyy-MM-dd}", s, ct);
-
         private Task<int> PrCountAsync(DateOnly from, DateOnly to, ChronicleStats s, CancellationToken ct) => SearchCountAsync("issues", $"is:pr author:{s.Username} created:{from:yyyy-MM-dd}..{to:yyyy-MM-dd}", s, ct);
 
-        private async Task<int> FetchCommitPeriodAsync(DateOnly from, DateOnly to, ChronicleStats s, CancellationToken ct)
+        private async Task ScanRepositoryAsync(JsonElement repo, ChronicleStats s, CancellationToken ct)
         {
-            var query = $"author:{s.Username} author-date:{from:yyyy-MM-dd}..{to:yyyy-MM-dd}";
-            await ThrottleSearchAsync(ct);
-            var pageOne = await api.GetAsync($"search/commits?q={Uri.EscapeDataString(query)}&per_page=100&page=1&sort=author-date&order=desc", ct);
-            var total = JsonUtil.Int(pageOne, "total_count");
-            if (JsonUtil.Bool(pageOne, "incomplete_results")) s.Warnings.Add($"Búsqueda incompleta: {query}");
-
-            if (total > 1000 && from < to)
+            var fullName = JsonUtil.String(repo, "full_name");
+            var own = string.Equals(JsonUtil.String(JsonUtil.Property(repo, "owner"), "login"), s.Username, StringComparison.OrdinalIgnoreCase);
+            var localSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var personal = 0;
+            var bots = 0;
+            try
             {
-                var mid = from.AddDays((to.DayNumber - from.DayNumber) / 2);
-                var first = await FetchCommitPeriodAsync(from, mid, s, ct);
-                var second = await FetchCommitPeriodAsync(mid.AddDays(1), to, s, ct);
-                return first + second;
-            }
-
-            if (total > 1000) s.Warnings.Add($"Día con más de 1000 commits; el mapa diario de {from} está truncado (conteo {total}).");
-
-            var excluded = ProcessCommitPage(pageOne, s);
-
-            for (var page = 2; page <= Math.Min(10, (total + 99) / 100); page++)
-            {
-                await ThrottleSearchAsync(ct);
-                var data = await api.GetAsync($"search/commits?q={Uri.EscapeDataString(query)}&per_page=100&page={page}&sort=author-date&order=desc", ct);
-                excluded += ProcessCommitPage(data, s);
-            }
-
-            return Math.Max(0, total - excluded);
-        }
-
-        private int ProcessCommitPage(JsonElement page, ChronicleStats s)
-        {
-            var items = JsonUtil.Property(page, "items");
-            if (items.ValueKind != JsonValueKind.Array) return 0;
-            var excluded = 0;
-
-            foreach (var item in items.EnumerateArray())
-            {
-                var repo = JsonUtil.String(JsonUtil.Property(item, "repository"), "full_name");
-                var sha = JsonUtil.String(item, "sha");
-
-                if (!_seenCommitKeys.Add(repo + ":" + sha)) continue;
-
-                if (IsBotAuthor(item)) { excluded++; continue; }
-                var author = JsonUtil.Property(JsonUtil.Property(item, "commit"), "author");
-                var date = JsonUtil.Date(author, "date");
-
-                if (date is { } dateValue && dateValue.UtcDateTime.Year == s.Year)
+                var branches = await api.GetPagedAsync($"repos/{fullName}/branches", ct: ct);
+                var heads = branches.Select(b => JsonUtil.String(JsonUtil.Property(b, "commit"), "sha"))
+                    .Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase);
+                foreach (var head in heads)
                 {
-                    var key = dateValue.UtcDateTime.ToString("yyyy-MM-dd");
-                    s.PersonalCommitsByDay[key] = s.PersonalCommitsByDay.GetValueOrDefault(key) + 1;
-                }
-                if (repo.StartsWith(s.Username + "/", StringComparison.OrdinalIgnoreCase)) _touchedOwnedRepos.Add(repo);
-            }
-            return excluded;
-        }
-
-        private async Task ScanBotsAsync(string fullName, ChronicleStats s, CancellationToken ct)
-        {
-            var perRepoSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var ended = false;
-            var scannedOldestYear = int.MaxValue;
-
-            for (var page = 1; options.MaxBotPagesPerRepository == 0 || page <= options.MaxBotPagesPerRepository; page++)
-            {
-                List<JsonElement> items;
-                try
-                {
-                    var json = await api.GetAsync($"repos/{fullName}/commits?per_page=100&page={page}", ct);
-                    items = json.EnumerateArray().Select(x => x.Clone()).ToList();
-                }
-                catch (HttpRequestException ex)
-                {
-                    s.Warnings.Add($"No se pudo completar historial bot de {fullName}: {ex.Message}");
-                    s.BotHistoryPartial = true;
-                    s.BotYearPartial = true;
-                    return;
-                }
-
-                foreach (var item in items)
-                {
-                    var sha = JsonUtil.String(item, "sha");
-                    if (!perRepoSeen.Add(sha)) continue;
-                    var commit = JsonUtil.Property(item, "commit");
-                    var authorDate = JsonUtil.Date(JsonUtil.Property(commit, "author"), "date");
-                    if (authorDate == null) continue;
-                    var date = authorDate.Value.UtcDateTime;
-                    scannedOldestYear = Math.Min(scannedOldestYear, date.Year);
-                    if (!IsBotAuthor(item)) continue;
-                    if (!_seenBotKeys.Add(fullName + ":" + sha)) continue;
-                    if (date.Year > s.Year) continue;
-                    
-                    if (date.Year < s.Year && string.Equals(JsonUtil.String(JsonUtil.Property(item, "author"), "login"), s.Username, StringComparison.OrdinalIgnoreCase) && s.PersonalCommitsByYear.TryGetValue(date.Year, out var personal))
+                    for (var page = 1; ; page++)
                     {
-                        s.PersonalCommitsByYear[date.Year] = Math.Max(0, personal - 1);
-                    }
-
-                    s.BotCommitsByYear[date.Year] = s.BotCommitsByYear.GetValueOrDefault(date.Year) + 1;
-                    if (date.Year == s.Year)
-                    {
-                        s.BotCommitsByMonth[date.Month - 1]++;
-                        var key = date.ToString("yyyy-MM-dd");
-                        s.BotCommitsByDay[key] = s.BotCommitsByDay.GetValueOrDefault(key) + 1;
+                        if (options.MaxBotPagesPerRepository > 0 && page > options.MaxBotPagesPerRepository)
+                        {
+                            MarkPartial(s, fullName);
+                            break;
+                        }
+                        var data = await api.GetAsync($"repos/{fullName}/commits?sha={Uri.EscapeDataString(head)}&per_page=100&page={page}", ct);
+                        var items = data.EnumerateArray().ToArray();
+                        foreach (var item in items)
+                        {
+                            var sha = JsonUtil.String(item, "sha");
+                            if (sha.Length == 0 || !localSeen.Add(sha)) continue;
+                            var raw = JsonUtil.Property(JsonUtil.Property(item, "commit"), "author");
+                            var date = JsonUtil.Date(raw, "date")?.UtcDateTime;
+                            if (date is null || date.Value.Year > s.Year) continue;
+                            var bot = IsBotAuthor(item);
+                            var mine = !bot && IsPersonalAuthor(item, s.Username);
+                            if (!bot && !mine) continue;
+                            if (mine && own && date.Value.Year == s.Year) _touchedOwnedRepos.Add(fullName);
+                            if (!_seenCommitKeys.Add(sha)) continue;
+                            var d = date.Value;
+                            var years = bot ? s.BotCommitsByYear : s.PersonalCommitsByYear;
+                            years[d.Year] = years.GetValueOrDefault(d.Year) + 1;
+                            if (bot) bots++; else personal++;
+                            if (d.Year != s.Year) continue;
+                            var months = bot ? s.BotCommitsByMonth : s.PersonalCommitsByMonth;
+                            var days = bot ? s.BotCommitsByDay : s.PersonalCommitsByDay;
+                            months[d.Month - 1]++;
+                            var key = d.ToString("yyyy-MM-dd");
+                            days[key] = days.GetValueOrDefault(key) + 1;
+                        }
+                        if (items.Length < 100) break;
                     }
                 }
-
-                if (items.Count < 100) { ended = true; break; }
+                Console.WriteLine($"Repositorio inspeccionado: {personal} personales, {bots} bots (SHA nuevos).");
             }
-            if (!ended)
+            catch (HttpRequestException)
             {
-                s.BotHistoryPartial = true;
-                if (scannedOldestYear >= s.Year) s.BotYearPartial = true;
+                MarkPartial(s, fullName);
             }
         }
+
+        private static void MarkPartial(ChronicleStats s, string repo)
+        {
+            s.BotHistoryPartial = true;
+            s.BotYearPartial = true;
+            s.Warnings.Add("Historial personal y bot incompleto en un repositorio (límite o error de API).");
+        }
+
+        private static bool HasMarker(string value) =>
+            new[] { "actions", "bot", "github" }.Any(x => value.Contains(x, StringComparison.OrdinalIgnoreCase));
 
         private static bool IsBotAuthor(JsonElement item)
         {
             var commit = JsonUtil.Property(item, "commit");
+            var actor = JsonUtil.Property(item, "author");
+            var raw = JsonUtil.Property(commit, "author");
+            if (JsonUtil.String(actor, "type").Equals("Bot", StringComparison.OrdinalIgnoreCase)
+                || HasMarker(JsonUtil.String(actor, "login"))
+                || HasMarker(JsonUtil.String(raw, "name"))
+                || HasMarker(JsonUtil.String(raw, "email").Split('@')[0])) return true;
+            // GitHub/web-flow firma commits humanos: no clasificar por ese firmante.
+            var committer = JsonUtil.Property(item, "committer");
+            var rawCommitter = JsonUtil.Property(commit, "committer");
+            var login = JsonUtil.String(committer, "login");
+            var name = JsonUtil.String(rawCommitter, "name");
+            var local = JsonUtil.String(rawCommitter, "email").Split('@')[0];
+            return JsonUtil.String(committer, "type").Equals("Bot", StringComparison.OrdinalIgnoreCase)
+                || new[] { login, name, local }.Any(x => x.Contains("actions", StringComparison.OrdinalIgnoreCase) || x.Contains("bot", StringComparison.OrdinalIgnoreCase));
+        }
 
-            static bool IsBotIdentity(JsonElement actor, JsonElement raw)
-            {
-                var login = JsonUtil.String(actor, "login");
-                var type = JsonUtil.String(actor, "type");
-                var name = JsonUtil.String(raw, "name");
-                var email = JsonUtil.String(raw, "email");
-                var emailLocal = email.Split('@')[0];
-
-                static bool HasMarker(string value) =>
-                    value.Contains("actions", StringComparison.OrdinalIgnoreCase) ||
-                    value.Contains("bot", StringComparison.OrdinalIgnoreCase) ||
-                    value.Contains("github", StringComparison.OrdinalIgnoreCase)
-                ;
-
-                return type.Equals("Bot", StringComparison.OrdinalIgnoreCase)
-                    || HasMarker(login)
-                    || HasMarker(name)
-                    || HasMarker(emailLocal)
-                ;
-            }
-
-            return IsBotIdentity(
-                JsonUtil.Property(item, "author"),
-                JsonUtil.Property(commit, "author")
-            );
+        private static bool IsPersonalAuthor(JsonElement item, string username)
+        {
+            var actor = JsonUtil.Property(item, "author");
+            var raw = JsonUtil.Property(JsonUtil.Property(item, "commit"), "author");
+            var aliases = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { username };
+            foreach (var alias in (Environment.GetEnvironmentVariable("GITHUB_PERSONAL_ALIASES") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                aliases.Add(alias);
+            var login = JsonUtil.String(actor, "login");
+            if (login.Length > 0) return aliases.Contains(login);
+            var local = JsonUtil.String(raw, "email").Split('@')[0];
+            return aliases.Contains(JsonUtil.String(raw, "name")) || aliases.Contains(local) || aliases.Contains(local.Split('+').Last());
         }
     }
 }

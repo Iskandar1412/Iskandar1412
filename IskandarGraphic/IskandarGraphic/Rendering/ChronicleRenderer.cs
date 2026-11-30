@@ -31,7 +31,7 @@
 
             var values = new (string Label, string Value, string Note)[]
             {
-                ("COMMITS PROPIOS", SvgCanvas.Count(s.PersonalCommitsAllTime), "Autoría personal"),
+                ("COMMITS PROPIOS", SvgCanvas.Count(s.PersonalCommitsAllTime), s.BotHistoryPartial ? "Historial parcial" : "Autoría personal"),
                 ("PULL REQUESTS", SvgCanvas.Count(s.PullRequestsAllTime), "PRs creados"),
                 ("ESTRELLAS", SvgCanvas.Count(s.Stars), "En repositorios propios"),
                 ("REPOSITORIOS", SvgCanvas.Count(s.OwnedRepositories), "Propios visibles")
@@ -63,8 +63,8 @@
 
             var items = new (string Label, string Value, string Detail, string Color)[]
             {
-                ("AUTORÍA PERSONAL", SvgCanvas.Count(s.PersonalCommitsThisYear), "Commits identificados por autor", EmeraldTheme.Emerald),
-                ("CUENTAS BOT", (s.BotYearPartial ? "≥ " : "") + SvgCanvas.Count(s.BotCommitsThisYear), "Ramas principales inspeccionadas", EmeraldTheme.Bot),
+                ("AUTORÍA PERSONAL", (s.BotYearPartial ? "≥ " : "") + SvgCanvas.Count(s.PersonalCommitsThisYear), "Commits identificados por autor", EmeraldTheme.Emerald),
+                ("CUENTAS BOT", (s.BotYearPartial ? "≥ " : "") + SvgCanvas.Count(s.BotCommitsThisYear), "Ramas accesibles inspeccionadas", EmeraldTheme.Bot),
                 ("PULL REQUESTS", SvgCanvas.Count(s.PullRequestsThisYear), "Creados por tu cuenta", EmeraldTheme.Pr),
                 ("ISSUES", SvgCanvas.Count(s.IssuesThisYear), "Abiertos por tu cuenta", EmeraldTheme.Gold)
             };
@@ -209,9 +209,7 @@
 
             c.Add($"<path d=\"{botPath}\" stroke=\"{EmeraldTheme.Bot}\" stroke-width=\"2.7\" fill=\"none\" stroke-linejoin=\"round\" pathLength=\"1\" class=\"trace\"/>");
             for (var i = 0; i < years.Count; i++)
-            {
                 c.Circle(left + step * (i + .5), bottom - chartHeight * s.BotCommitsByYear.GetValueOrDefault(years[i]) / maxCommits, 4, EmeraldTheme.Bot, "class=\"fade\"");
-            }
             c.Add($"<path d=\"{path}\" stroke=\"{EmeraldTheme.Pr}\" stroke-width=\"2.7\" fill=\"none\" stroke-linecap=\"round\" pathLength=\"1\" class=\"trace\"/>");
 
             foreach (var year in years.Select((y, i) => (y, i)))
@@ -222,7 +220,7 @@
                 c.Circle(x, y, 4, EmeraldTheme.Pr, $"class=\"fade\" style=\"animation-delay:{year.i * 60 + 550}ms\"");
             }
 
-            c.Text(31, 390, s.BotHistoryPartial ? "Nota: la serie bot es parcial; aumentar --bot-pages para ampliar la cobertura." : "", "sub", 11);
+            c.Text(31, 390, s.BotHistoryPartial ? "Nota: el historial personal y bot es parcial; aumentar --bot-pages para ampliar la cobertura." : "", "sub", 11);
             return c.End();
         }
 
@@ -257,7 +255,7 @@
             DrawSeries(c, s.PersonalCommitsByMonth, EmeraldTheme.Emerald, maxCommits, left, right, top, bottom, 100, true);
             DrawSeries(c, s.BotCommitsByMonth, EmeraldTheme.Bot, maxCommits, left, right, top, bottom, 250);
             DrawSeries(c, s.PrsByMonth, EmeraldTheme.Pr, maxPrs, left, right, top, bottom, 390);
-            c.Text(31, 382, s.BotYearPartial ? "La serie bot del año es un mínimo observado (escaneo incompleto)." : "", "sub", 11);
+            c.Text(31, 382, s.BotYearPartial ? "Las series de commits son mínimos observados (escaneo incompleto)." : "", "sub", 11);
             return c.End();
         }
 
