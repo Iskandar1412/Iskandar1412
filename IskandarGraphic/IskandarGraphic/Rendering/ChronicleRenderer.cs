@@ -26,7 +26,8 @@
         {
             var c = new SvgCanvas(1040, 361, $"Crónica de {s.Username}", "ESTADISTICAS", "Estadísticas personales históricas y nivel editorial");
             c.Text(31, 117, $"@{s.Username}  ·  actividad en GitHub  ·  actualizado {s.GeneratedAt:yyyy-MM-dd} UTC", "sub");
-            c.Text(1008, 119, "", "kicker", 9, "text-anchor=\"end\" style=\"letter-spacing:1.1px\"");
+            //c.Text(1008, 119, "", "kicker", 9, "text-anchor=\"end\" style=\"letter-spacing:1.1px\"");
+            c.Text(1008, 119, "RANGO DEL HÉROE", "kicker", 11, "text-anchor=\"middle\" style=\"letter-spacing:1.3px\"");
 
             var values = new (string Label, string Value, string Note)[]
             {
@@ -50,7 +51,7 @@
             c.Add($"<circle cx=\"888\" cy=\"229\" r=\"86\" fill=\"none\" stroke=\"url(#em)\" stroke-width=\"12\" stroke-linecap=\"round\" transform=\"rotate(-90 888 229)\" class=\"ring\" style=\"--offset:{SvgCanvas.N(540.35 * (1 - gradeScore / 100))}\" stroke-dasharray=\"540.35\" stroke-dashoffset=\"{SvgCanvas.N(540.35 * (1 - gradeScore / 100))}\"/>");
             c.Text(888, 226, s.Grade(), "title fade", 56, "text-anchor=\"middle\"");
             c.Text(888, 249, $"{gradeScore:0.0} / 100", "label", 12, "text-anchor=\"middle\"");
-            c.Text(888, 333, "RANGO DEL HÉROE", "kicker", 11, "text-anchor=\"middle\" style=\"letter-spacing:1.3px\"");
+            c.Text(888, 333, "", "kicker", 11, "text-anchor=\"middle\" style=\"letter-spacing:1.3px\"");
             c.Text(31, 337, "Escala editorial configurable · los bots no incrementan la calificación", "sub", 11);
             return c.End();
         }
