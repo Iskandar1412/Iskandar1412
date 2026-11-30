@@ -91,6 +91,7 @@
                 var fullName = JsonUtil.String(repo, "full_name");
                 await ScanBotsAsync(fullName, s, ct);
             }
+            s.PersonalCommitsAllTime = s.PersonalCommitsByYear.Values.Sum();
             s.BotCommitsAllTime = s.BotCommitsByYear.Values.Sum();
             s.BotCommitsThisYear = s.BotCommitsByYear.GetValueOrDefault(s.Year);
             s.GeneratedAt = DateTimeOffset.UtcNow;
@@ -173,31 +174,33 @@
             }
 
             if (total > 1000) s.Warnings.Add($"Día con más de 1000 commits; el mapa diario de {from} está truncado (conteo {total}).");
-            
-            ProcessCommitPage(pageOne, s);
-            
+
+            var excluded = ProcessCommitPage(pageOne, s);
+
             for (var page = 2; page <= Math.Min(10, (total + 99) / 100); page++)
             {
                 await ThrottleSearchAsync(ct);
                 var data = await api.GetAsync($"search/commits?q={Uri.EscapeDataString(query)}&per_page=100&page={page}&sort=author-date&order=desc", ct);
-                ProcessCommitPage(data, s);
+                excluded += ProcessCommitPage(data, s);
             }
-            
-            return total;
+
+            return Math.Max(0, total - excluded);
         }
 
-        private void ProcessCommitPage(JsonElement page, ChronicleStats s)
+        private int ProcessCommitPage(JsonElement page, ChronicleStats s)
         {
             var items = JsonUtil.Property(page, "items");
-            if (items.ValueKind != JsonValueKind.Array) return;
+            if (items.ValueKind != JsonValueKind.Array) return 0;
+            var excluded = 0;
 
             foreach (var item in items.EnumerateArray())
             {
                 var repo = JsonUtil.String(JsonUtil.Property(item, "repository"), "full_name");
                 var sha = JsonUtil.String(item, "sha");
-                
+
                 if (!_seenCommitKeys.Add(repo + ":" + sha)) continue;
-                
+
+                if (IsBotAuthor(item)) { excluded++; continue; }
                 var author = JsonUtil.Property(JsonUtil.Property(item, "commit"), "author");
                 var date = JsonUtil.Date(author, "date");
 
@@ -208,6 +211,7 @@
                 }
                 if (repo.StartsWith(s.Username + "/", StringComparison.OrdinalIgnoreCase)) _touchedOwnedRepos.Add(repo);
             }
+            return excluded;
         }
 
         private async Task ScanBotsAsync(string fullName, ChronicleStats s, CancellationToken ct)
@@ -243,6 +247,13 @@
                     scannedOldestYear = Math.Min(scannedOldestYear, date.Year);
                     if (!IsBotAuthor(item)) continue;
                     if (!_seenBotKeys.Add(fullName + ":" + sha)) continue;
+                    if (date.Year > s.Year) continue;
+                    
+                    if (date.Year < s.Year && string.Equals(JsonUtil.String(JsonUtil.Property(item, "author"), "login"), s.Username, StringComparison.OrdinalIgnoreCase) && s.PersonalCommitsByYear.TryGetValue(date.Year, out var personal))
+                    {
+                        s.PersonalCommitsByYear[date.Year] = Math.Max(0, personal - 1);
+                    }
+
                     s.BotCommitsByYear[date.Year] = s.BotCommitsByYear.GetValueOrDefault(date.Year) + 1;
                     if (date.Year == s.Year)
                     {
@@ -264,8 +275,7 @@
         private static bool IsBotAuthor(JsonElement item)
         {
             var actor = JsonUtil.Property(item, "author");
-            var raw = JsonUtil.Property(
-                JsonUtil.Property(item, "commit"), "author");
+            var raw = JsonUtil.Property(JsonUtil.Property(item, "commit"), "author");
 
             var login = JsonUtil.String(actor, "login");
             var type = JsonUtil.String(actor, "type");
@@ -283,7 +293,8 @@
             return type.Equals("Bot", StringComparison.OrdinalIgnoreCase)
                 || HasMarker(login)
                 || HasMarker(name)
-                || HasMarker(emailLocal);
+                || HasMarker(emailLocal)
+            ;
         }
     }
 }

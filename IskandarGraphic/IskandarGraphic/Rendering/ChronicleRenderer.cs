@@ -119,7 +119,7 @@
             }
 
             var maximumBytes = Math.Max(1, langs.Max(l => l.Bytes));
-            
+
             for (var i = 0; i < langs.Count; i++)
             {
                 var column = i % 2;
@@ -133,7 +133,7 @@
                 var normalized = 471.0 * langs[i].Bytes / maximumBytes;
                 c.Rect(x, y + 22, Math.Max(2, normalized), 9, EmeraldTheme.LanguageColor(langs[i].Name), 5, $"class=\"grow\" style=\"animation-delay:{150 + row * 80 + column * 40}ms\"");
             }
-            
+
             return c.End();
         }
 
@@ -147,7 +147,7 @@
                 .OrderBy(y => y)
                 .ToList()
             ;
-            
+
             if (years.Count == 0) years.Add(s.Year);
             var width = Math.Max(1040, 155 + years.Count * 75);
             var c = new SvgCanvas(
@@ -155,7 +155,7 @@
                 407,
                 "Historia de contribuciones",
                 "TRAVESÍA · EVOLUCIÓN HISTÓRICA",
-                "Barras verdes: commits de autoría personal; azules: cuentas bot visibles; puntos naranjas: PRs creados, eje separado"
+                "Barras verdes: commits personales; línea azul: bots; línea naranja: PRs, eje separado"
             );
 
             c.Text(31, 117, "", "sub", 12);
@@ -180,7 +180,8 @@
 
             var step = (right - left) / years.Count;
             var path = new System.Text.StringBuilder();
-            
+            var botPath = new System.Text.StringBuilder();
+
             for (var index = 0; index < years.Count; index++)
             {
                 var year = years[index];
@@ -191,25 +192,27 @@
                 var heightPersonal = chartHeight * personal / maxCommits;
                 var heightBot = chartHeight * bots / maxCommits;
                 var bw = Math.Min(20, step * .25);
-                c.Rect(center - bw - 2, bottom - heightPersonal, bw, Math.Max(0.5, heightPersonal), EmeraldTheme.Emerald, 3, $"class=\"growY\" style=\"animation-delay:{index * 62}ms\"");
-                
-                if (bots > 0)
-                {
-                    c.Rect(center + 2, bottom - heightBot, bw, heightBot, EmeraldTheme.Bot, 3, $"class=\"growY\" style=\"animation-delay:{index * 62 + 140}ms\"");
-                }
-                
+                c.Rect(center - bw / 2, bottom - heightPersonal, bw, Math.Max(0.5, heightPersonal), EmeraldTheme.Emerald, 3, $"class=\"growY\" style=\"animation-delay:{index * 62}ms\"");
+
+                botPath.Append(index == 0 ? "M" : "L").Append(SvgCanvas.N(center)).Append(' ').Append(SvgCanvas.N(bottom - heightBot)).Append(' ');
+
                 c.Text(center, 366, year.ToString(), "label", 11, "text-anchor=\"middle\"");
 
                 if (personal > 0)
                 {
-                    c.Text(center - bw / 2 - 2, bottom - heightPersonal - 9, SvgCanvas.Count(personal), "sub", 10, "text-anchor=\"middle\"");
+                    c.Text(center, bottom - heightPersonal - 9, SvgCanvas.Count(personal), "sub", 10, "text-anchor=\"middle\"");
                 }
 
                 var pointY = bottom - chartHeight * prs / maxPrs;
                 path.Append(index == 0 ? "M" : "L").Append(SvgCanvas.N(center)).Append(' ').Append(SvgCanvas.N(pointY)).Append(' ');
             }
 
-            c.Add($"<path d=\"{path}\" stroke=\"{EmeraldTheme.Pr}\" stroke-width=\"2.7\" fill=\"none\" stroke-linecap=\"round\" class=\"trace\"/>");
+            c.Add($"<path d=\"{botPath}\" stroke=\"{EmeraldTheme.Bot}\" stroke-width=\"2.7\" fill=\"none\" stroke-linejoin=\"round\" pathLength=\"1\" class=\"trace\"/>");
+            for (var i = 0; i < years.Count; i++)
+            {
+                c.Circle(left + step * (i + .5), bottom - chartHeight * s.BotCommitsByYear.GetValueOrDefault(years[i]) / maxCommits, 4, EmeraldTheme.Bot, "class=\"fade\"");
+            }
+            c.Add($"<path d=\"{path}\" stroke=\"{EmeraldTheme.Pr}\" stroke-width=\"2.7\" fill=\"none\" stroke-linecap=\"round\" pathLength=\"1\" class=\"trace\"/>");
 
             foreach (var year in years.Select((y, i) => (y, i)))
             {
@@ -250,15 +253,15 @@
                 var x = left + (right - left) * m / 11.0;
                 c.Text(x, 356, MonthNames[m], "label", 10, "text-anchor=\"middle\"");
             }
-            
-            DrawSeries(c, s.PersonalCommitsByMonth, EmeraldTheme.Emerald, maxCommits, left, right, top, bottom, 100);
+
+            DrawSeries(c, s.PersonalCommitsByMonth, EmeraldTheme.Emerald, maxCommits, left, right, top, bottom, 100, true);
             DrawSeries(c, s.BotCommitsByMonth, EmeraldTheme.Bot, maxCommits, left, right, top, bottom, 250);
             DrawSeries(c, s.PrsByMonth, EmeraldTheme.Pr, maxPrs, left, right, top, bottom, 390);
             c.Text(31, 382, s.BotYearPartial ? "La serie bot del año es un mínimo observado (escaneo incompleto)." : "", "sub", 11);
             return c.End();
         }
 
-        private static void DrawSeries(SvgCanvas c, int[] data, string color, int max, double left, double right, double top, double bottom, int delay)
+        private static void DrawSeries(SvgCanvas c, int[] data, string color, int max, double left, double right, double top, double bottom, int delay, bool fillArea = false)
         {
             var path = new System.Text.StringBuilder();
             var area = new System.Text.StringBuilder();
@@ -273,8 +276,8 @@
             }
 
             area.Append($"L{SvgCanvas.N(right)} {SvgCanvas.N(bottom)} Z");
-            c.Add($"<path d=\"{area}\" fill=\"{color}\" opacity=\".07\" class=\"fade\" style=\"animation-delay:{delay + 450}ms\"/>");
-            c.Add($"<path d=\"{path}\" stroke=\"{color}\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" fill=\"none\" class=\"trace\" style=\"animation-delay:{delay}ms\"/>");
+            if (fillArea) c.Add($"<path d=\"{area}\" fill=\"{color}\" opacity=\".07\" class=\"fade\" style=\"animation-delay:{delay + 450}ms\"/>");
+            c.Add($"<path d=\"{path}\" stroke=\"{color}\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" fill=\"none\" pathLength=\"1\" class=\"trace\" style=\"animation-delay:{delay}ms\"/>");
 
             for (int i = 0; i < data.Length; i++)
             {
@@ -322,7 +325,7 @@
                 var col = (day.DayNumber - start.DayNumber) / 7;
                 c.Text(x0 + col * (cell + gap), 150, MonthNames[month - 1], "label", 9);
             }
-            
+
             c.Text(143, 287, "MENOS", "label", 10);
             for (var i = 0; i < shades.Length; i++) c.Rect(200 + i * 18, 277, 13, 13, shades[i], 2);
             c.Text(295, 287, "MÁS", "label", 10);

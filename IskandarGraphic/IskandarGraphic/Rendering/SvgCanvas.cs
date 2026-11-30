@@ -44,7 +44,7 @@
           .twinkle {animation: twinkle 3.6s ease-in-out infinite;}
           .pulse {animation: pulse 3.8s ease-in-out infinite;}
           .dash {animation: dash 16s linear infinite;}
-          .trace {stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: trace 2.2s cubic-bezier(.3,.3,.2,1) both;}
+          .trace {stroke-dasharray: 1; stroke-dashoffset: 0; animation: trace 2.2s cubic-bezier(.3,.3,.2,1) both;}
           .ring {animation: ring 2.2s ease-out both;}
           @keyframes enter {from {opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
           @keyframes fadeUp {from {opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
@@ -54,7 +54,7 @@
           @keyframes twinkle {0%,100%{opacity:.28}50%{opacity:1}}
           @keyframes pulse {0%,100%{opacity:.58}50%{opacity:1}}
           @keyframes dash {to{stroke-dashoffset:-60}}
-          @keyframes trace {to {stroke-dashoffset:0}}
+          @keyframes trace {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
           @keyframes ring {from {stroke-dashoffset:540.35}to{stroke-dashoffset:var(--offset,0)}}
           @media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}
         </style>
@@ -66,7 +66,7 @@
             _sb.Append($"<path d=\"M24 {height - 17}H{width - 24}\" stroke=\"#2F6352\" stroke-opacity=\".55\"/>");
             Text(30, 28, kicker.ToUpperInvariant(), "kicker");
             if (!string.IsNullOrWhiteSpace(title)) Text(30, 91, title, "title", 30);
-            Jewel(width - 50, 83, 16);
+            Triforce(width - 50, 83, 19);
         }
 
         public static string E(string? value) => WebUtility.HtmlEncode(value ?? "");
@@ -88,11 +88,17 @@
         public void Circle(double x, double y, double r, string fill, string extra = "") =>
             _sb.Append($"<circle cx=\"{N(x)}\" cy=\"{N(y)}\" r=\"{N(r)}\" fill=\"{fill}\" {extra}/>");
 
-        public void Jewel(double x, double y, double size)
+        public void Triforce(double x, double y, double size)
         {
-            _sb.Append($"<g class=\"twinkle\" transform=\"translate({N(x)},{N(y)})\" opacity=\".74\">");
-            _sb.Append($"<path d=\"M0 -{N(size)}L{N(size * .7)} 0L0 {N(size)}L-{N(size * .7)} 0Z\" fill=\"none\" stroke=\"#E9CA76\" stroke-width=\"1.4\"/>");
-            _sb.Append($"<path d=\"M0 -{N(size)}L0 {N(size)}M-{N(size * .7)} 0L{N(size * .7)} 0\" stroke=\"#E9CA76\" stroke-opacity=\".45\"/>");
+            var h = size * Math.Sqrt(3) / 2;
+            _sb.Append($"<g class=\"twinkle\" transform=\"translate({N(x)},{N(y)})\" fill=\"url(#gold)\" filter=\"url(#glow)\">");
+            void Triangle(double cx, double top)
+            {
+                _sb.Append($"<path d=\"M{N(cx)} {N(top)} L{N(cx - size / 2)} {N(top + h)} L{N(cx + size / 2)} {N(top + h)} Z\"/>");
+            }
+            Triangle(0, -h - 1);
+            Triangle(-size / 2 - 1, 1);
+            Triangle(size / 2 + 1, 1);
             _sb.Append("</g>");
         }
 
