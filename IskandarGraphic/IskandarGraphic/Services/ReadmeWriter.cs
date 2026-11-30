@@ -20,7 +20,7 @@
             static string Img(string path, string alt, int width) => $"<img src=\"{WebUtility.HtmlEncode(path)}\" alt=\"{WebUtility.HtmlEncode(alt)}\" width=\"{width}\" />";
 
             var section = new StringBuilder();
-            section.AppendLine("## Hero's Chronicle · Emerald Edition");
+            //section.AppendLine("## Hero's Chronicle · Emerald Edition");
             section.AppendLine();
             section.AppendLine("<!-- Gráficos SVG generados automáticamente con .NET; no editar a mano. -->");
             section.AppendLine("<div align=\"center\">");
@@ -35,6 +35,9 @@
             section.AppendLine(Img(Asset("recent_repos.svg"), "Repositorios propios recientes", 940));
             section.AppendLine(Img(Asset("collaboration_repos.svg"), "Repositorios de equipos", 940));
             section.AppendLine("</div>");
+            section.AppendLine("<!-- Gráficos SVG generados automáticamente con .NET; no editar a mano. -->");
+            section.AppendLine();
+            section.AppendLine("<sub></sub>");
             section.AppendLine();
 
             var newContent = section.ToString().TrimEnd();
