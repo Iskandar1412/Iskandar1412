@@ -37,7 +37,7 @@ jobs:
             --configuration Release \
             --no-restore
 
-            - name: Generar estadísticas y SVG animados
+      - name: Generar estadísticas y SVG animados
         env:
           PAT_GITHUB_PRIVATE: ${{ secrets.PAT_GITHUB_PRIVATE }}
           GITHUB_PERSONAL_ALIASES: "Iskandar,Iskandar1412,Iskandar1412200"
