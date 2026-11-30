@@ -43,7 +43,7 @@ jobs:
           GITHUB_PERSONAL_ALIASES: "Iskandar,Iskandar1412,Iskandar1412200"
         run: |
           dotnet run \
-            --project IskandarGraphic/IskandarGraphic.csproj \
+            --project IskandarGraphic/IskandarGraphic/IskandarGraphic.csproj \
             --configuration Release \
             --no-build \
             -- \
