@@ -27,7 +27,7 @@
             var c = new SvgCanvas(1040, 361, $"Crónica de {s.Username}", "ESTADISTICAS", "Estadísticas personales históricas y nivel editorial");
             c.Text(31, 117, $"@{s.Username}  ·  actividad en GitHub  ·  actualizado {s.GeneratedAt:yyyy-MM-dd} UTC", "sub");
             //c.Text(1008, 119, "", "kicker", 9, "text-anchor=\"end\" style=\"letter-spacing:1.1px\"");
-            c.Text(1008, 119, "RANGO DEL HÉROE", "kicker", 11, "text-anchor=\"middle\" style=\"letter-spacing:1.3px\"");
+            c.Text(888, 119, "RANGO DEL HÉROE", "kicker", 11, "text-anchor=\"middle\" style=\"letter-spacing:1.3px\"");
 
             var values = new (string Label, string Value, string Note)[]
             {
