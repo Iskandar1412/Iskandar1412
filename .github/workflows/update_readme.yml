@@ -37,16 +37,18 @@ jobs:
             --configuration Release \
             --no-restore
 
-      - name: Generar estadísticas y SVG animados
+            - name: Generar estadísticas y SVG animados
         env:
           PAT_GITHUB_PRIVATE: ${{ secrets.PAT_GITHUB_PRIVATE }}
+          GITHUB_PERSONAL_ALIASES: "Iskandar,Iskandar1412,Iskandar1412200"
         run: |
           dotnet run \
-            --project IskandarGraphic/IskandarGraphic/IskandarGraphic.csproj \
+            --project IskandarGraphic/IskandarGraphic.csproj \
             --configuration Release \
             --no-build \
             -- \
             --user "${{ github.repository_owner }}" \
+            --bot-pages 0 \
             --out node_scripts/scripts \
             --readme README.md
 
