@@ -274,27 +274,33 @@
 
         private static bool IsBotAuthor(JsonElement item)
         {
-            var actor = JsonUtil.Property(item, "author");
-            var raw = JsonUtil.Property(JsonUtil.Property(item, "commit"), "author");
+            var commit = JsonUtil.Property(item, "commit");
 
-            var login = JsonUtil.String(actor, "login");
-            var type = JsonUtil.String(actor, "type");
-            var email = JsonUtil.String(raw, "email");
-            var name = JsonUtil.String(raw, "name");
+            static bool IsBotIdentity(JsonElement actor, JsonElement raw)
+            {
+                var login = JsonUtil.String(actor, "login");
+                var type = JsonUtil.String(actor, "type");
+                var name = JsonUtil.String(raw, "name");
+                var email = JsonUtil.String(raw, "email");
+                var emailLocal = email.Split('@')[0];
 
-            static bool HasMarker(string value) =>
-                value.Contains("actions", StringComparison.OrdinalIgnoreCase) ||
-                value.Contains("bot", StringComparison.OrdinalIgnoreCase) ||
-                value.Contains("github", StringComparison.OrdinalIgnoreCase)
-            ;
+                static bool HasMarker(string value) =>
+                    value.Contains("actions", StringComparison.OrdinalIgnoreCase) ||
+                    value.Contains("bot", StringComparison.OrdinalIgnoreCase) ||
+                    value.Contains("github", StringComparison.OrdinalIgnoreCase)
+                ;
 
-            var emailLocal = email.Split('@')[0];
+                return type.Equals("Bot", StringComparison.OrdinalIgnoreCase)
+                    || HasMarker(login)
+                    || HasMarker(name)
+                    || HasMarker(emailLocal)
+                ;
+            }
 
-            return type.Equals("Bot", StringComparison.OrdinalIgnoreCase)
-                || HasMarker(login)
-                || HasMarker(name)
-                || HasMarker(emailLocal)
-            ;
+            return IsBotIdentity(
+                JsonUtil.Property(item, "author"),
+                JsonUtil.Property(commit, "author")
+            );
         }
     }
 }
