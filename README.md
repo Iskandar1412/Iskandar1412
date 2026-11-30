@@ -166,76 +166,21 @@ Actualmente, mi principal pasión es **C# y todo el ecosistema de .NET**, donde 
 
 <!-- ## 📊 GitHub Stats: -->
 <!-- LANGUAGES-START -->
-## 📊 GitHub Stats
+## Hero's Chronicle · Emerald Edition
 
-
-<table align="center">
-  <tr>
-    <td align="center">
-      <img src="./node_scripts/scripts/github_stats.png" />
-    </td>
-    <td align="center">
-      <img src="./node_scripts/scripts/language_chart.png" />
-    </td>
-  </tr>
-</table>
-
-
----------
-
-
-## 🔢 Lenguajes Usados
-
-
-<table align="center">
-  <tr>
-    <td align="center">
-      <img src="./node_scripts/scripts/languages_chart.png" />
-    </td>
-  </tr>
-</table>
-
-
-
-
-
----------
-
-
-## 📅 Commits por Año
-
-
-<table align="center">
-  <tr>
-    <td align="center">
-      <img src="./node_scripts/scripts/commits_per_year.png" />
-    </td>
-    <td align="center">
-      <img src="./node_scripts/scripts/top_languages_this_year.png" />
-    </td>
-  </tr>
-</table>
-
-
-
-
-
----------
-
-
-## 🧑‍💻 Repositorios Recientes
-
-
-<table align="center">
-  <tr>
-    <td align="center">
-      <img src="./node_scripts/scripts/commits_by_repo.png" />
-    </td>
-  </tr>
-</table>
-
-
-
+<!-- Gráficos SVG generados automáticamente con .NET; no editar a mano. -->
+<div align="center">
+<img src="node_scripts/scripts/stats_overview.svg" alt="GitHub: estad&#237;sticas hist&#243;ricas" width="940" />
+<img src="node_scripts/scripts/stats_year.svg" alt="GitHub: estad&#237;sticas del a&#241;o" width="940" />
+<img src="node_scripts/scripts/languages_top.svg" alt="Lenguajes principales" width="940" />
+<img src="node_scripts/scripts/languages_year.svg" alt="Lenguajes de repositorios activos este a&#241;o" width="940" />
+<img src="node_scripts/scripts/activity_timeline.svg" alt="Evoluci&#243;n mensual de commits y PR" width="940" />
+<img src="node_scripts/scripts/activity_heatmap.svg" alt="Mapa de calor de commits diarios" width="940" />
+<img src="node_scripts/scripts/commits_by_year.svg" alt="Commits y PR por a&#241;o" width="940" />
+<img src="node_scripts/scripts/languages_all.svg" alt="Todos los lenguajes" width="940" />
+<img src="node_scripts/scripts/recent_repos.svg" alt="Repositorios propios recientes" width="940" />
+<img src="node_scripts/scripts/collaboration_repos.svg" alt="Repositorios de equipos" width="940" />
+</div>
 <!-- LANGUAGES-END -->
 ------
 ![github contribution grid snake animation](https://raw.githubusercontent.com/rfyiamcool/rfyiamcool/output/github-contribution-grid-snake.svg)
