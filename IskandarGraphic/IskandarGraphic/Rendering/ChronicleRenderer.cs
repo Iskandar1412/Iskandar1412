@@ -83,9 +83,9 @@
             return c.End();
         }
 
-        private static string LanguagesTop(ChronicleStats s) => LanguageRanking(s.LanguagesAllTime.Take(9).ToList(), $"Top 9 · Lenguajes dominantes", "ARSENAL · LENGUAJES", "", true);
+        private static string LanguagesTop(ChronicleStats s) => LanguageRanking(s.LanguagesAllTime.Take(10).ToList(), $"Top 10 · Lenguajes dominantes", "ARSENAL · LENGUAJES", "", true);
 
-        private static string LanguagesYear(ChronicleStats s) => LanguageRanking(s.LanguagesThisYear.Take(9).ToList(), $"Lenguajes activos · {s.Year}", "ARSENAL ANUAL · LENGUAJES", $"Repositorios propios con commits en {s.Year}", true);
+        private static string LanguagesYear(ChronicleStats s) => LanguageRanking(s.LanguagesThisYear.Take(6).ToList(), $"Lenguajes activos · {s.Year}", "ARSENAL ANUAL · LENGUAJES", $"Repositorios propios con commits en {s.Year}", true);
 
         private static string LanguagesAll(ChronicleStats s) => LanguageRanking(s.LanguagesAllTime, "Catálogo de lenguajes", "ARSENAL · TODOS LOS LENGUAJES", "Cada lenguaje mantiene su color; porcentajes sobre bytes actuales de repositorios propios", false);
 
