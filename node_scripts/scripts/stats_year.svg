@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 318" width="1040" height="318" role="img" aria-label="El a&#241;o 2026"><title>El a&#241;o 2026</title><desc>Comparaci&#243;n de commits personales, automatizados y PRs del a&#241;o</desc><defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0A1517"/><stop offset="0.55" stop-color="#102925"/><stop offset="1" stop-color="#081314"/>
+  </linearGradient>
+  <linearGradient id="em" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#148C69"/><stop offset="0.5" stop-color="#54EFAD"/><stop offset="1" stop-color="#17976E"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFF2B6"/><stop offset="0.48" stop-color="#E6BB5A"/><stop offset="1" stop-color="#9F7B36"/>
+  </linearGradient>
+  <radialGradient id="aura"><stop offset="0" stop-color="#2DBE87" stop-opacity=".24"/><stop offset="1" stop-color="#2DBE87" stop-opacity="0"/></radialGradient>
+  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <clipPath id="cardclip"><rect width="100%" height="100%" rx="24"/></clipPath>
+</defs>
+<style>
+  text {font-family: 'Segoe UI', Inter, Arial, sans-serif;}
+  .title {fill:#F3F7ED;font-weight:800;letter-spacing:0.15px;}
+  .kicker {fill:#E9CA76;letter-spacing:3px;font-size:12px;font-weight:750;}
+  .sub {fill:#94B6AB;font-size:13px;}
+  .label {fill:#94B6AB;font-size:13px;}
+  .metric {fill:#F3F7ED;font-size:32px;font-weight:790;}
+  .intro {animation: enter 750ms cubic-bezier(.18,.85,.24,1) both;}
+  .fade {animation: fadeUp 820ms ease both;}
+  .grow {transform-box:fill-box;transform-origin:left center;animation: grow 1250ms cubic-bezier(.19,.8,.2,1) both;}
+  .growY {transform-box:fill-box;transform-origin:center bottom;animation: growY 1250ms cubic-bezier(.19,.8,.2,1) both;}
+  .twinkle {animation: twinkle 3.6s ease-in-out infinite;}
+  .pulse {animation: pulse 3.8s ease-in-out infinite;}
+  .dash {animation: dash 16s linear infinite;}
+  .trace {stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: trace 2.2s cubic-bezier(.3,.3,.2,1) both;}
+  .ring {animation: ring 2.2s ease-out both;}
+  @keyframes enter {from {opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeUp {from {opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn {from{opacity:0}to{opacity:1}}
+  @keyframes grow {from {transform:scaleX(0)}to {transform:scaleX(1)}}
+  @keyframes growY {from {transform:scaleY(0)}to {transform:scaleY(1)}}
+  @keyframes twinkle {0%,100%{opacity:.28}50%{opacity:1}}
+  @keyframes pulse {0%,100%{opacity:.58}50%{opacity:1}}
+  @keyframes dash {to{stroke-dashoffset:-60}}
+  @keyframes trace {to {stroke-dashoffset:0}}
+  @keyframes ring {from {stroke-dashoffset:540.35}to{stroke-dashoffset:var(--offset,0)}}
+  @media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}
+</style><rect x="0" y="0" width="1040" height="318" rx="24" fill="url(#bg)" /><rect x="1" y="1" width="1038" height="316" rx="24" fill="none" stroke="#426557" stroke-opacity=".72"/><circle cx="1006" cy="27" r="190" fill="url(#aura)"/><path d="M24 51H1016" stroke="#E9CA76" stroke-opacity=".18"/><path d="M24 301H1016" stroke="#2F6352" stroke-opacity=".55"/><text x="30" y="28" class="kicker"  >CR&#211;NICA ANUAL &#183; ESTAD&#205;STICAS</text><text x="30" y="91" class="title" font-size="30" >El a&#241;o 2026</text><g class="twinkle" transform="translate(990,83)" opacity=".74"><path d="M0 -16L11.2 0L0 16L-11.2 0Z" fill="none" stroke="#E9CA76" stroke-width="1.4"/><path d="M0 -16L0 16M-11.2 0L11.2 0" stroke="#E9CA76" stroke-opacity=".45"/></g><text x="31" y="117" class="sub"  >A&#241;o calendario actual &#183; cambio autom&#225;tico al iniciar un nuevo a&#241;o</text><rect x="31" y="150" width="241" height="127" rx="14" fill="#112A27" stroke="#316354" stroke-opacity=".62"/><rect x="44" y="164" width="4" height="96" rx="2" fill="#3FE0A2" /><text x="59" y="181" class="kicker" font-size="10" style="letter-spacing:1.2px" fill="#3FE0A2">AUTOR&#205;A PERSONAL</text><text x="58" y="228" class="metric fade" font-size="34" style="animation-delay:0ms">855</text><text x="59" y="255" class="label" font-size="10" >Commits identificados por autor</text><rect x="285" y="150" width="241" height="127" rx="14" fill="#112A27" stroke="#316354" stroke-opacity=".62"/><rect x="298" y="164" width="4" height="96" rx="2" fill="#8EA6E9" /><text x="313" y="181" class="kicker" font-size="10" style="letter-spacing:1.2px" fill="#8EA6E9">CUENTAS BOT</text><text x="312" y="228" class="metric fade" font-size="34" style="animation-delay:130ms">1</text><text x="313" y="255" class="label" font-size="10" >Ramas principales inspeccionadas</text><rect x="539" y="150" width="241" height="127" rx="14" fill="#112A27" stroke="#316354" stroke-opacity=".62"/><rect x="552" y="164" width="4" height="96" rx="2" fill="#E4A36E" /><text x="567" y="181" class="kicker" font-size="10" style="letter-spacing:1.2px" fill="#E4A36E">PULL REQUESTS</text><text x="566" y="228" class="metric fade" font-size="34" style="animation-delay:260ms">11</text><text x="567" y="255" class="label" font-size="10" >Creados por tu cuenta</text><rect x="793" y="150" width="241" height="127" rx="14" fill="#112A27" stroke="#316354" stroke-opacity=".62"/><rect x="806" y="164" width="4" height="96" rx="2" fill="#E9CA76" /><text x="821" y="181" class="kicker" font-size="10" style="letter-spacing:1.2px" fill="#E9CA76">ISSUES</text><text x="820" y="228" class="metric fade" font-size="34" style="animation-delay:390ms">0</text><text x="821" y="255" class="label" font-size="10" >Abiertos por tu cuenta</text><text x="32" y="302" class="sub" font-size="11" >Bots: solo cuentas detectadas como bot; el historial puede ser parcial seg&#250;n el l&#237;mite de escaneo.</text></svg>
