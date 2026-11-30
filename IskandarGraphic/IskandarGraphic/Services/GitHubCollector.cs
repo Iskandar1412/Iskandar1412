@@ -265,17 +265,24 @@
         {
             var actor = JsonUtil.Property(item, "author");
             var raw = JsonUtil.Property(JsonUtil.Property(item, "commit"), "author");
+
             var login = JsonUtil.String(actor, "login");
             var type = JsonUtil.String(actor, "type");
             var email = JsonUtil.String(raw, "email");
             var name = JsonUtil.String(raw, "name");
-            
+
+            static bool HasMarker(string value) =>
+                value.Contains("actions", StringComparison.OrdinalIgnoreCase) ||
+                value.Contains("bot", StringComparison.OrdinalIgnoreCase) ||
+                value.Contains("github", StringComparison.OrdinalIgnoreCase)
+            );
+
+            var emailLocal = email.Split('@')[0];
+
             return type.Equals("Bot", StringComparison.OrdinalIgnoreCase)
-                || login.EndsWith("[bot]", StringComparison.OrdinalIgnoreCase)
-                || name.EndsWith("[bot]", StringComparison.OrdinalIgnoreCase)
-                || email.Contains("[bot]", StringComparison.OrdinalIgnoreCase)
-                || login.Equals("github-actions", StringComparison.OrdinalIgnoreCase)
-                || name.Equals("github-actions", StringComparison.OrdinalIgnoreCase)
+                || HasMarker(login)
+                || HasMarker(name)
+                || HasMarker(emailLocal)
             ;
         }
     }

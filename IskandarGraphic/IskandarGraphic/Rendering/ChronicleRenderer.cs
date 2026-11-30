@@ -18,7 +18,7 @@
             ["commits_by_year.svg"] = CommitsYears(s),
             ["activity_timeline.svg"] = Timeline(s),
             ["activity_heatmap.svg"] = Heatmap(s),
-            ["recent_repos.svg"] = Repositories(s.RecentOwnRepositories, "Mis repositorios recientes", "ARCHIVO · PROYECTOS", s),
+            ["recent_repos.svg"] = Repositories(s.RecentOwnRepositories, "Repositorios Recientes", "ARCHIVO · PROYECTOS", s),
             ["collaboration_repos.svg"] = Repositories(s.RecentCollaborationRepositories, "Repositorios de equipos", "ARCHIVO · COLABORACIONES", s)
         };
 
@@ -52,14 +52,14 @@
             c.Text(888, 226, s.Grade(), "title fade", 56, "text-anchor=\"middle\"");
             c.Text(888, 249, $"{gradeScore:0.0} / 100", "label", 12, "text-anchor=\"middle\"");
             c.Text(888, 333, "", "kicker", 11, "text-anchor=\"middle\" style=\"letter-spacing:1.3px\"");
-            c.Text(31, 337, "Escala editorial configurable · los bots no incrementan la calificación", "sub", 11);
+            c.Text(31, 337, "", "sub", 11);
             return c.End();
         }
 
         private static string Annual(ChronicleStats s)
         {
             var c = new SvgCanvas(1040, 318, $"El año {s.Year}", "CRÓNICA ANUAL · ESTADÍSTICAS", "Comparación de commits personales, automatizados y PRs del año");
-            c.Text(31, 117, "Año calendario actual · cambio automático al iniciar un nuevo año", "sub");
+            c.Text(31, 117, "", "sub");
 
             var items = new (string Label, string Value, string Detail, string Color)[]
             {
@@ -79,13 +79,13 @@
                 c.Text(x + 28, 255, items[i].Detail, "label", 10);
             }
 
-            c.Text(32, 302, "Bots: solo cuentas detectadas como bot; el historial puede ser parcial según el límite de escaneo.", "sub", 11);
+            c.Text(32, 302, ".", "sub", 11);
             return c.End();
         }
 
-        private static string LanguagesTop(ChronicleStats s) => LanguageRanking(s.LanguagesAllTime.Take(9).ToList(), $"Top 9 · Lenguajes dominantes", "ARSENAL · LENGUAJES", "Por bytes actuales en repositorios propios (no por cantidad de commits)", true);
+        private static string LanguagesTop(ChronicleStats s) => LanguageRanking(s.LanguagesAllTime.Take(9).ToList(), $"Top 9 · Lenguajes dominantes", "ARSENAL · LENGUAJES", "", true);
 
-        private static string LanguagesYear(ChronicleStats s) => LanguageRanking(s.LanguagesThisYear.Take(9).ToList(), $"Lenguajes activos · {s.Year}", "ARSENAL ANUAL · LENGUAJES", $"Snapshot actual de repositorios propios con commits tuyos en {s.Year}; no son bytes escritos durante el año", true);
+        private static string LanguagesYear(ChronicleStats s) => LanguageRanking(s.LanguagesThisYear.Take(9).ToList(), $"Lenguajes activos · {s.Year}", "ARSENAL ANUAL · LENGUAJES", $"Repositorios propios con commits en {s.Year}", true);
 
         private static string LanguagesAll(ChronicleStats s) => LanguageRanking(s.LanguagesAllTime, "Catálogo de lenguajes", "ARSENAL · TODOS LOS LENGUAJES", "Cada lenguaje mantiene su color; porcentajes sobre bytes actuales de repositorios propios", false);
 
@@ -158,7 +158,7 @@
                 "Barras verdes: commits de autoría personal; azules: cuentas bot visibles; puntos naranjas: PRs creados, eje separado"
             );
 
-            c.Text(31, 117, "Conteos por año calendario; PRs mostrados en escala propia para evitar comparaciones engañosas", "sub", 12);
+            c.Text(31, 117, "", "sub", 12);
             Legend(c, 32, 145, EmeraldTheme.Emerald, "Personal");
             Legend(c, 161, 145, EmeraldTheme.Bot, "Bot");
             Legend(c, 258, 145, EmeraldTheme.Pr, "PR (escala propia)");
@@ -219,7 +219,7 @@
                 c.Circle(x, y, 4, EmeraldTheme.Pr, $"class=\"fade\" style=\"animation-delay:{year.i * 60 + 550}ms\"");
             }
 
-            c.Text(31, 390, s.BotHistoryPartial ? "Nota: la serie bot es parcial; aumentar --bot-pages para ampliar la cobertura." : "Serie bot: cuentas bot detectadas en las ramas principales de repositorios visibles.", "sub", 11);
+            c.Text(31, 390, s.BotHistoryPartial ? "Nota: la serie bot es parcial; aumentar --bot-pages para ampliar la cobertura." : "", "sub", 11);
             return c.End();
         }
 
@@ -254,7 +254,7 @@
             DrawSeries(c, s.PersonalCommitsByMonth, EmeraldTheme.Emerald, maxCommits, left, right, top, bottom, 100);
             DrawSeries(c, s.BotCommitsByMonth, EmeraldTheme.Bot, maxCommits, left, right, top, bottom, 250);
             DrawSeries(c, s.PrsByMonth, EmeraldTheme.Pr, maxPrs, left, right, top, bottom, 390);
-            c.Text(31, 382, s.BotYearPartial ? "La serie bot del año es un mínimo observado (escaneo incompleto)." : "Las series bot y personales se separan por la identidad del autor del commit.", "sub", 11);
+            c.Text(31, 382, s.BotYearPartial ? "La serie bot del año es un mínimo observado (escaneo incompleto)." : "", "sub", 11);
             return c.End();
         }
 
@@ -287,7 +287,7 @@
         private static string Heatmap(ChronicleStats s)
         {
             var c = new SvgCanvas(1040, 312, $"Mapa de actividad · {s.Year}", "ACTIVIDAD · RASTRO DIARIO", "Matriz diaria de commits personales; la intensidad se basa en la actividad diaria del año");
-            c.Text(31, 117, "Cada celda representa un día; intensidad basada en commits de tu autoría", "sub", 12);
+            c.Text(31, 117, "", "sub", 12);
             var firstDay = new DateOnly(s.Year, 1, 1);
             var lastDay = new DateOnly(s.Year, 12, 31);
             var start = firstDay.AddDays(-((int)firstDay.DayOfWeek + 6) % 7);
@@ -335,7 +335,7 @@
             var rows = repos.Count;
             var h = Math.Max(242, 159 + rows * 73 + 17);
             var c = new SvgCanvas(1040, h, title, kicker, "Repositorios ordenados según el último push");
-            c.Text(31, 116, "Ordenados por último push (incluye colaboradores) · no implica commits propios", "sub", 12);
+            c.Text(31, 116, "", "sub", 12);
             if (rows == 0) c.Text(31, 203, "No hay repositorios visibles en esta categoría", "sub", 16);
 
             for (var i = 0; i < rows; i++)
