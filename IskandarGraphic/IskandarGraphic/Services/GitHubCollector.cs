@@ -264,7 +264,8 @@
         private static bool IsBotAuthor(JsonElement item)
         {
             var actor = JsonUtil.Property(item, "author");
-            var raw = JsonUtil.Property(JsonUtil.Property(item, "commit"), "author");
+            var raw = JsonUtil.Property(
+                JsonUtil.Property(item, "commit"), "author");
 
             var login = JsonUtil.String(actor, "login");
             var type = JsonUtil.String(actor, "type");
@@ -275,15 +276,14 @@
                 value.Contains("actions", StringComparison.OrdinalIgnoreCase) ||
                 value.Contains("bot", StringComparison.OrdinalIgnoreCase) ||
                 value.Contains("github", StringComparison.OrdinalIgnoreCase)
-            );
+            ;
 
             var emailLocal = email.Split('@')[0];
 
             return type.Equals("Bot", StringComparison.OrdinalIgnoreCase)
                 || HasMarker(login)
                 || HasMarker(name)
-                || HasMarker(emailLocal)
-            ;
+                || HasMarker(emailLocal);
         }
     }
 }
