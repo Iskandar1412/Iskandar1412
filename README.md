@@ -166,7 +166,6 @@ Actualmente, mi principal pasión es **C# y todo el ecosistema de .NET**, donde 
 
 <!-- ## 📊 GitHub Stats: -->
 <!-- LANGUAGES-START -->
-## Hero's Chronicle · Emerald Edition
 
 <!-- Gráficos SVG generados automáticamente con .NET; no editar a mano. -->
 <div align="center">
@@ -181,6 +180,9 @@ Actualmente, mi principal pasión es **C# y todo el ecosistema de .NET**, donde 
 <img src="node_scripts/scripts/recent_repos.svg" alt="Repositorios propios recientes" width="940" />
 <img src="node_scripts/scripts/collaboration_repos.svg" alt="Repositorios de equipos" width="940" />
 </div>
+<!-- Gráficos SVG generados automáticamente con .NET; no editar a mano. -->
+
+<sub></sub>
 <!-- LANGUAGES-END -->
 ------
 ![github contribution grid snake animation](https://raw.githubusercontent.com/rfyiamcool/rfyiamcool/output/github-contribution-grid-snake.svg)
