@@ -1,27 +1,8 @@
 # 💫 About Me (Acerca de mí):
-Hello there! 👋 I'm Iskandar, a Computer Science and Systems Engineering professional from the University of San Carlos of Guatemala, passionate about software development, system design, and solving complex problems through technology.<br/>
 
-My main passion right now is **C# and the .NET ecosystem**, where I enjoy exploring everything from application development and backend services to APIs, databases, and software architecture. I'm always interested in understanding not only how things work, but also why they are designed the way they are.<br/>
+Soy Iskandar, graduado de Ingeniería en Ciencias y Sistemas de la Universidad de San Carlos de Guatemala, actualmente estoy inmerso por el desarrollo de software, el diseño de sistemas y la resolución de problemas complejos mediante la tecnología.<br/>
 
-* 💻 Passionate about **C# and the .NET ecosystem**, continuously exploring new concepts, tools, and best practices.
-* 🧠 Interested in software architecture, backend development, system design, databases, and problem solving.
-* 💡 Experienced with technologies and languages such as **Python, Java, JavaScript, TypeScript, Kotlin, and Go**, among others.
-* 🚀 I enjoy building hands-on projects that allow me to strengthen my development skills and experiment with new technologies.
-* 🔍 Always looking to understand technology at a deeper level, from the underlying concepts to the implementation details.
-* 🌐 I believe technology is a powerful tool for creating useful solutions and turning complex problems into simpler ones.
-<br/><br/>
-
-¡Hola! 👋 Soy Iskandar, profesional de Ingeniería en Ciencias y Sistemas de la Universidad de San Carlos de Guatemala, apasionado por el desarrollo de software, el diseño de sistemas y la resolución de problemas complejos mediante la tecnología.<br/>
-
-Actualmente, mi principal pasión es **C# y todo el ecosistema de .NET**, donde disfruto explorar desde el desarrollo de aplicaciones y servicios backend hasta APIs, bases de datos y arquitectura de software. Me interesa no solo entender cómo funcionan las cosas, sino también comprender por qué están diseñadas de determinada manera.<br/>
-
-* 💻 Apasionado por **C# y el ecosistema .NET**, explorando continuamente nuevos conceptos, herramientas y buenas prácticas.
-* 🧠 Interesado en arquitectura de software, desarrollo backend, diseño de sistemas, bases de datos y resolución de problemas.
-* 💡 He trabajado con tecnologías y lenguajes como **Python, Java, JavaScript, TypeScript, Kotlin y Go**, entre otros.
-* 🚀 Me gusta desarrollar proyectos prácticos que me permitan fortalecer mis habilidades y experimentar con nuevas tecnologías.
-* 🔍 Siempre busco comprender la tecnología a un nivel más profundo, desde los conceptos fundamentales hasta los detalles de implementación.
-* 🌐 Creo que la tecnología es una herramienta poderosa para crear soluciones útiles y transformar problemas complejos en soluciones más sencillas.
-
+Actualmente, mi interés principal es **C# y todo el ecosistema de .NET**, apreendiendo el desarrollo de aplicaciones y servicios backend hasta APIs, bases de datos y arquitectura de software. Me interesa no solo entender cómo funcionan las cosas, sino también comprender por qué están diseñadas de determinada manera.<br/>
 
 
 ## 💻 Tech Stack:
@@ -163,6 +144,8 @@ Actualmente, mi principal pasión es **C# y todo el ecosistema de .NET**, donde 
   <img width="12" />
   <img src="https://skillicons.dev/icons?i=css" height="40" alt="css" title="CSS"/>
 </div>
+
+<br/><br/>
 
 <!-- ## 📊 GitHub Stats: -->
 <!-- LANGUAGES-START -->
