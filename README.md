@@ -2,7 +2,7 @@
 
 Soy Iskandar, graduado de Ingeniería en Ciencias y Sistemas de la Universidad de San Carlos de Guatemala, actualmente estoy inmerso por el desarrollo de software, el diseño de sistemas y la resolución de problemas complejos mediante la tecnología.<br/>
 
-Actualmente, mi interés principal es **C# y todo el ecosistema de .NET**, apreendiendo el desarrollo de aplicaciones y servicios backend hasta APIs, bases de datos y arquitectura de software. Me interesa no solo entender cómo funcionan las cosas, sino también comprender por qué están diseñadas de determinada manera.<br/>
+Actualmente, mi interés principal es **C# y todo el ecosistema de .NET**, empezando por el desarrollo de aplicaciones, servicios backend, APIs, bases de datos y arquitectura de software. Me interesa no solo entender cómo funcionan las cosas, sino también comprender por qué están diseñadas de determinada manera.<br/>
 
 
 ## 💻 Tech Stack:
